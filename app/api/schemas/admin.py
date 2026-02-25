@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+from pydantic import BaseModel, Field
+from typing import Optional
+
+from app.api.schemas.common import UserRole
+
+
+class AdminCreateUserRequest(BaseModel):
+    username: str = Field(..., description="新使用者帳號（唯一）", example="cliff")
+    password: str = Field(..., description="新使用者初始密碼", example="P@ssw0rd")
+    role: UserRole = Field(default="user", description="角色：admin/user", example="user")
+    is_active: bool = Field(default=True, description="是否啟用", example=True)
+
+
+class AdminUpdateUserRequest(BaseModel):
+    # 全部可選（PATCH）
+    password: Optional[str] = Field(default=None, description="重設密碼（可選）", example="NewP@ssw0rd")
+    role: Optional[UserRole] = Field(default=None, description="更新角色（可選）", example="user")
+    is_active: Optional[bool] = Field(default=None, description="更新啟用狀態（可選）", example=True)
+
+
+class AdminUserItem(BaseModel):
+    id: int
+    username: str
+    role: UserRole
+    is_active: bool
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None
+    last_login: Optional[str] = None

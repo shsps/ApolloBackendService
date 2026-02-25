@@ -155,7 +155,6 @@ venv.bak/
 /site
 
 # mypy
-.mypy_cache/
 .dmypy.json
 dmypy.json
 
@@ -205,3 +204,31 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+
+# ---- Environment / secrets ----
+.env.*
+!.env.example
+
+# ---- SQLite / data ----
+data/
+!data/.gitkeep
+
+# ---- Logs ----
+logs/
+*.log
+
+# ---- IDE ----
+.vscode/
+.idea/
+
+# ---- Cache / tooling ----
+.mypy_cache/
