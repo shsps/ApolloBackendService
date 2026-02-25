@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 -- 簡單的 schema version 控管（migration 版本）
 CREATE TABLE IF NOT EXISTS schema_version (
   version INTEGER PRIMARY KEY,
-  applied_at TEXT NOT NULL DEFAULT (datetime('now'))
+  applied_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
 INSERT OR IGNORE INTO schema_version (version) VALUES (1);
