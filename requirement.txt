@@ -1,0 +1,17 @@
+# --- API framework ---
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.27,<1.0
+
+# --- Env / config ---
+python-dotenv>=1.0,<2.0
+
+# --- Auth / security ---
+PyJWT>=2.8,<3.0
+passlib>=1.7,<2.0
+cryptography>=42.0,<45.0
+
+# --- HTTP client (CLI 用；同 repo 需要) ---
+httpx>=0.26,<1.0
+
+# --- Taiwan holiday (如果你後端有用 should-punch-today 的 TW 假日判斷) ---
+holidays>=0.45,<1.0
