@@ -24,7 +24,7 @@ router = APIRouter(prefix="/service", tags=["service"])
 
 # ====== 時窗設定（你最新需求）======
 MORNING_START = dtime(8, 30)
-MORNING_END = dtime(9, 25)    # 注意：縮到 09:25
+MORNING_END = dtime(9, 0)    # 注意：縮到 09:25
 EVENING_START = dtime(17, 30)
 EVENING_END = dtime(18, 25)   # 注意：縮到 18:25
 
