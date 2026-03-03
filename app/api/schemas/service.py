@@ -12,6 +12,10 @@ class PunchProfileItem(BaseModel):
     account: str = Field(..., description="打卡 App 帳號")
     password: str = Field(..., description="打卡 App 密碼（後端解密後回傳給打卡系統）")
     id: int = Field(..., description="使用者 ID")
+    scheduled_at: Optional[str] = Field(
+        default=None,
+        description="後端生成的指定打卡時間（YYYY-MM-DD HH:MM:SS）"
+    )
 
 class ShouldPunchTodayResponse(BaseModel):
     date: str = Field(..., description="日期（YYYY-MM-DD）")
