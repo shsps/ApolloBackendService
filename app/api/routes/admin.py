@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, status
-
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from typing import Literal
 from app.api.deps import require_admin
-from app.api.schemas.admin import AdminCreateUserRequest, AdminUpdateUserRequest, AdminUserItem
+from app.api.schemas.admin import AdminCreateUserRequest, AdminUpdateUserRequest, AdminUserItem, AdminPunchRunItem
 from app.core.security.password import hash_password
 from app.storage.repositories.audit_repo import write_audit
 from app.storage.repositories.users_repo import (
@@ -14,8 +14,14 @@ from app.storage.repositories.users_repo import (
     update_user_password_hash,
     disable_user,
 )
+from app.storage.repositories.punch_runs_repo import delete_failed_punch_run, get_punch_runs
+from datetime import datetime
+
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+def _today_local_yyyy_mm_dd() -> str:
+    return datetime.now().strftime("%Y-%m-%d")
 
 
 @router.post("/users")
@@ -109,4 +115,35 @@ def admin_delete_user(user_id: int, admin: dict = Depends(require_admin)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     write_audit(admin["id"], "admin.disable_user", "success", f"user_id={user_id}")
+    return {"ok": True}
+
+@router.get("/punch-runs", response_model=list[AdminPunchRunItem])
+def admin_list_punch_runs(
+    date: str = Query(default=None, description="日期（YYYY-MM-DD），不帶則使用今天(local)"), 
+    period: Literal["morning", "evening"] = Query(default="morning", description="要取得早上或下午清單"), 
+    admin: dict = Depends(require_admin)
+    ):
+    if period not in ["morning", "evening"]:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid period")
+
+    d = date or _today_local_yyyy_mm_dd()
+    rows = get_punch_runs(d, period)
+    return [
+        AdminPunchRunItem(
+            id=r["id"],
+            username=r["username"],
+            date=r["date"],
+            period=r["period"],
+            status=r["status"],
+            reason=r["reason"],
+            message=r["message"],
+            created_at=r["created_at"],
+        )
+        for r in rows
+    ]
+
+@router.delete("/punch-runs/{id}")
+def admin_delete_punch_run(id: int, admin: dict = Depends(require_admin)):
+    delete_failed_punch_run(id)
+    write_audit(admin["id"], "admin.delete_punch_run", "success", f"id={id}")
     return {"ok": True}

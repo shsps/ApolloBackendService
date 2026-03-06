@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from app.cli.ui import clear_screen, print_header, prompt, prompt_password, pause
 from app.cli.api_client import ApiClient, Session, ApiError
+from datetime import datetime
 
 
 BASE_URL_DEFAULT = "http://127.0.0.1:8787"
@@ -188,6 +189,8 @@ def admin_user_mgmt_flow(client: ApiClient) -> None:
         print("2) 新增使用者")
         print("3) 更新使用者 (角色/是否啟用/重置密碼)")
         print("4) 停用使用者 (刪除)")
+        print("5) 列出打卡結果")
+        print("6) 刪除打卡結果")
         print("0) 返回")
         choice = prompt("選擇")
 
@@ -237,6 +240,29 @@ def admin_user_mgmt_flow(client: ApiClient) -> None:
             try:
                 client.admin_disable_user(user_id)
                 print("\n停用成功.")
+            except ApiError as e:
+                print(f"\n失敗: {e.detail}")
+            pause()
+
+        elif choice == "5":
+            date = prompt("日期 (YYYY-MM-DD) 空白則使用今天", default=datetime.now().strftime("%Y-%m-%d"))
+            if date == "":
+                date = datetime.now().strftime("%Y-%m-%d")
+            period = prompt("時段 (morning/evening)", "morning")
+            try:
+                runs = client.admin_list_punch_runs(date, period)
+                print("\n打卡結果:")
+                for r in runs:
+                    print(f"- id={r['id']} 使用者名稱={r['username']} 日期={r['date']} 時段={r['period']} 狀態={r['status']} 原因={r.get('reason')}")
+            except ApiError as e:
+                print(f"\n失敗: {e.detail}")
+            pause()
+
+        elif choice == "6":
+            run_id = int(prompt("打卡結果 id 刪除"))
+            try:
+                client.admin_delete_punch_run(run_id)
+                print("\n刪除成功.")
             except ApiError as e:
                 print(f"\n失敗: {e.detail}")
             pause()
