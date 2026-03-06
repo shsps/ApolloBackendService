@@ -1,5 +1,6 @@
 from __future__ import annotations
 from app.storage.db import get_conn
+from typing import Any
 
 def upsert_punch_run(
     user_id: int,
@@ -31,5 +32,26 @@ def upsert_punch_run(
                 END
             """,
             (user_id, date, period, status, reason, message),
+        )
+        conn.commit()
+
+def get_punch_runs(date: str, period: str) -> list[dict[str, Any]]:
+    with get_conn() as conn:
+        return conn.execute(
+            """
+            SELECT pr.id, u.username, pr.date, pr.period, pr.status, pr.reason, pr.message, pr.created_at
+            FROM punch_runs pr
+            JOIN users u ON u.id = pr.user_id
+            WHERE pr.date=? AND pr.period=?
+            ORDER BY pr.created_at DESC
+            """,
+            (date, period),
+        ).fetchall()
+
+def delete_failed_punch_run(id: int) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            "DELETE FROM punch_runs WHERE id=?",
+            (id,),
         )
         conn.commit()

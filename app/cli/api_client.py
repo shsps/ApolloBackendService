@@ -162,3 +162,14 @@ class ApiClient:
         resp = self._client.delete(f"/admin/users/{user_id}", headers=self._headers())
         if resp.status_code != 200:
             _raise_api_error(resp)
+
+    def admin_list_punch_runs(self, date: str, period: str) -> list[dict[str, Any]]:
+        resp = self._client.get(f"/admin/punch-runs", params={"date": date, "period": period}, headers=self._headers())
+        if resp.status_code != 200:
+            _raise_api_error(resp)
+        return resp.json()
+
+    def admin_delete_punch_run(self, run_id: int) -> None:
+        resp = self._client.delete(f"/admin/punch-runs/{run_id}", headers=self._headers())
+        if resp.status_code != 200:
+            _raise_api_error(resp)

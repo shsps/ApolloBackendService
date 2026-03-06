@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pydantic import BaseModel, Field
-from typing import Optional
+from typing import Optional, Literal
 
 from app.api.schemas.common import UserRole
 
@@ -28,3 +28,14 @@ class AdminUserItem(BaseModel):
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
     last_login: Optional[str] = None
+
+class AdminPunchRunItem(BaseModel):
+    id: int
+    username: str
+    date: str
+    period: Literal["morning", "evening"]
+    status: Literal["success", "fail", "skipped"]
+    reason: Optional[str] = None
+    message: Optional[str] = None
+    created_at: str
+    
