@@ -38,3 +38,15 @@ def delete_exclusion(user_id: int, exclusion_id: int) -> int:
         )
         conn.commit()
         return cur.rowcount
+
+def list_all_exclusions(date_from: str | None = None, date_to: str | None = None):
+    sql = "SELECT e.id, e.user_id, u.username, e.date, e.type, e.note, e.created_at FROM exclusions e LEFT JOIN users u ON e.user_id = u.id WHERE e.date >= ? AND e.date <= ?"
+    params = []
+
+    if date_from:
+        params.append(date_from)
+    if date_to:
+        params.append(date_to)
+
+    with get_conn() as conn:
+        return conn.execute(sql, params).fetchall()

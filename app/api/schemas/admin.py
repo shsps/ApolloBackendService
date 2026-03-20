@@ -3,7 +3,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 from typing import Optional, Literal
 
-from app.api.schemas.common import UserRole
+from app.api.schemas.common import UserRole, ExclusionType
 
 
 class AdminCreateUserRequest(BaseModel):
@@ -38,4 +38,18 @@ class AdminPunchRunItem(BaseModel):
     reason: Optional[str] = None
     message: Optional[str] = None
     created_at: str
-    
+
+class AdminExclusionItem(BaseModel):
+    id: int
+    user_id: int
+    username: str
+    date: str
+    type: ExclusionType
+    note: Optional[str] = None
+    created_at: str
+
+class AdminExclusionCreateRequest(BaseModel):
+    user_id: int = Field(..., description="使用者ID", example=1)
+    date: str = Field(..., description="日期（YYYY-MM-DD）", example="2026-02-14")
+    type: ExclusionType = Field(default="leave", description="leave=請假 / skip=不打卡", example="leave")
+    note: Optional[str] = Field(default=None, description="備註（可選）", example="Annual leave")
