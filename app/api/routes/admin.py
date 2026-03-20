@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from typing import Literal
 from app.api.deps import require_admin
-from app.api.schemas.admin import AdminCreateUserRequest, AdminUpdateUserRequest, AdminUserItem, AdminPunchRunItem
+from app.api.schemas.admin import AdminCreateUserRequest, AdminUpdateUserRequest, AdminUserItem, AdminPunchRunItem, AdminExclusionItem, AdminExclusionCreateRequest
 from app.core.security.password import hash_password
 from app.storage.repositories.audit_repo import write_audit
 from app.storage.repositories.users_repo import (
@@ -15,6 +15,7 @@ from app.storage.repositories.users_repo import (
     disable_user,
 )
 from app.storage.repositories.punch_runs_repo import delete_failed_punch_run, get_punch_runs
+from app.storage.repositories.exclusions_repo import list_all_exclusions, delete_exclusion, add_exclusion
 from datetime import datetime
 
 
@@ -146,4 +147,39 @@ def admin_list_punch_runs(
 def admin_delete_punch_run(id: int, admin: dict = Depends(require_admin)):
     delete_failed_punch_run(id)
     write_audit(admin["id"], "admin.delete_punch_run", "success", f"id={id}")
+    return {"ok": True}
+
+@router.get("/exclusions", response_model=list[AdminExclusionItem])
+def admin_list_exclusions(
+    date_from: str = Query(default=None, description="日期（YYYY-MM-DD），必填"),
+    date_to: str = Query(default=None, description="日期（YYYY-MM-DD），必填"),
+    admin: dict = Depends(require_admin)):
+    if not date_from or not date_to:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="date_from and date_to are required")
+
+    rows = list_all_exclusions(date_from, date_to)
+
+    write_audit(admin["id"], "admin.list_exclusions", "success", f"date_from={date_from} date_to={date_to}")
+    return [AdminExclusionItem(**r) for r in rows]
+
+@router.post("/exclusions")
+def admin_create_exclusion(req: AdminExclusionCreateRequest, admin: dict = Depends(require_admin)):
+    if not req.user_id or not req.date or not req.type:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id, date and type are required")
+
+    new_id = add_exclusion(req.user_id, req.date, req.type, req.note)
+    write_audit(admin["id"], "admin.create_exclusion", "success", f"user_id={req.user_id} date={req.date} type={req.type}")
+    return {"id": new_id, "ok": True}
+
+@router.delete("/exclusions/{id}")
+def admin_delete_exclusion(user_id: int, id: int, admin: dict = Depends(require_admin)):
+    if not user_id or not id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="id is required")
+
+    n = delete_exclusion(user_id, id)
+    if n == 0:
+        write_audit(admin["id"], "admin.delete_exclusion", "fail", f"id={id} not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Exclusion not found")
+
+    write_audit(admin["id"], "admin.delete_exclusion", "success", f"id={id}")
     return {"ok": True}
