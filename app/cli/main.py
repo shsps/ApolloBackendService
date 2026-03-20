@@ -191,6 +191,9 @@ def admin_user_mgmt_flow(client: ApiClient) -> None:
         print("4) 停用使用者 (刪除)")
         print("5) 列出打卡結果")
         print("6) 刪除打卡結果")
+        print("7) 列出請假/不打卡")
+        print("8) 新增請假/不打卡")
+        print("9) 刪除請假/不打卡")
         print("0) 返回")
         choice = prompt("選擇")
 
@@ -267,8 +270,67 @@ def admin_user_mgmt_flow(client: ApiClient) -> None:
                 print(f"\n失敗: {e.detail}")
             pause()
 
+        elif choice == "7":
+            date_from = prompt("起始日期 (YYYY-MM-DD) 不能空白")
+            date_to = prompt("結束日期 (YYYY-MM-DD) 不能空白")
+            if not date_from or not date_to:
+                print("起始日期和結束日期不能空白")
+                pause()
+                continue
+            try:
+                exclusions = client.admin_list_exclusions(date_from, date_to)
+                print("\n請假/不打卡清單:")
+                for e in exclusions:
+                    print(f"- id={e['id']} 使用者 id={e['user_id']} 使用者名稱={e['username']} 日期={e['date']} 類型={e['type']} 備註={e.get('note')}")
+            except ApiError as e:
+                print(f"\n失敗: {e.detail}")
+            pause()
+
+        elif choice == "8":
+            user_id = int(prompt("使用者 id 不能空白"))
+            if not user_id:
+                print("使用者 id 不能空白")
+                pause()
+                continue
+
+            date = prompt("日期 (YYYY-MM-DD) 不能空白")
+            if not date:
+                print("日期不能空白")
+                pause()
+                continue
+
+            type_ = prompt("類型 (leave/skip)", "leave")
+            note = prompt("備註 (可選)", "")
+            try:
+                new_id = client.admin_create_exclusion(user_id, date, type_, note)
+                print(f"\n新增成功. id={new_id}")
+            except ApiError as e:
+                print(f"\n失敗: {e.detail}")
+            pause()
+
+        elif choice == "9":
+            ex_id = prompt("請假/不打卡 id 刪除 不能空白")
+            if not ex_id:
+                print("請假/不打卡 id 不能空白")
+                pause()
+                continue
+
+            user_id = int(prompt("使用者 id 不能空白"))
+            if not user_id:
+                print("使用者 id 不能空白")
+                pause()
+                continue
+
+            try:
+                client.admin_delete_exclusion(user_id, int(ex_id))
+                print("\n刪除成功.")
+            except ApiError as e:
+                print(f"\n失敗: {e.detail}")
+            pause()
+
         elif choice == "0":
             return
+
         else:
             print("選擇無效.")
             pause()

@@ -173,3 +173,23 @@ class ApiClient:
         resp = self._client.delete(f"/admin/punch-runs/{run_id}", headers=self._headers())
         if resp.status_code != 200:
             _raise_api_error(resp)
+
+    def admin_list_exclusions(self, date_from: str, date_to: str) -> list[dict[str, Any]]:
+        resp = self._client.get(f"/admin/exclusions", params={"date_from": date_from, "date_to": date_to}, headers=self._headers())
+        if resp.status_code != 200:
+            _raise_api_error(resp)
+        return resp.json()
+
+    def admin_create_exclusion(self, user_id: int, date: str, type_: str, note: str | None = None) -> int:
+        payload = {"user_id": user_id, "date": date, "type": type_}
+        if note:
+            payload["note"] = note
+        resp = self._client.post(f"/admin/exclusions", json=payload, headers=self._headers())
+        if resp.status_code != 200:
+            _raise_api_error(resp)
+        return int(resp.json()["id"])
+
+    def admin_delete_exclusion(self, user_id: int, exclusion_id: int) -> None:
+        resp = self._client.delete(f"/admin/exclusions/{exclusion_id}", headers=self._headers(), params={"user_id": user_id})
+        if resp.status_code != 200:
+            _raise_api_error(resp)  
