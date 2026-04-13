@@ -8,7 +8,7 @@ from typing import Literal
 from app.api.deps import require_service_token
 from app.api.schemas.service import PunchTodayItem, ShouldPunchTodayResponse, PunchResultRequest
 from app.core.security.crypto import decrypt_text
-from app.storage.repositories.service_repo import list_punch_today_candidates
+from app.storage.repositories.service_repo import list_punch_today_candidates, get_punch_credential
 from app.storage.repositories.audit_repo import write_audit
 from app.core.holidays import should_punch_day
 from app.storage.repositories.punch_runs_repo import upsert_punch_run
@@ -269,3 +269,33 @@ def report_punch_result(
         f"user_id={req.user_id} date={d} status={req.status} reason={req.reason} msg={req.message}",
     )
     return {"ok": True}
+
+@router.get("/test-punch")
+def test_punch(
+    user_id: int = Query(..., description="使用者 ID"),
+    _: None = Depends(require_service_token),
+):
+    if not user_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id is required")
+
+    user = get_user_public_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id not found")
+
+    row = get_punch_credential(user_id)
+    if not row:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="user_id not found")
+
+    result = {
+        "default_profile": "profile1",
+        "profiles": [
+            {
+                "id": row["user_id"],
+                "alias": row["username"],
+                "account": row["punch_account"],
+                "password": decrypt_text(row["punch_password_encrypted"]),
+                "scheduled_at": None,
+            }
+        ],
+    }
+    return result
