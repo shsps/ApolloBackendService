@@ -93,7 +93,7 @@ def punch_credential_flow(client: ApiClient) -> None:
 
     print("\n設定/更新:")
     account = prompt("打卡APP帳號")
-    pw = prompt_password("打卡密碼")
+    pw = prompt("打卡密碼")
 
     try:
         client.set_punch_credential(account, pw)
