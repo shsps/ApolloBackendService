@@ -55,3 +55,20 @@ def list_punch_today_candidates(date: str, period: str):
         ORDER BY u.id ASC
         """
         return conn.execute(sql, (date, date, date)).fetchall()
+
+def get_punch_credential(user_id: int):
+    with get_conn() as conn:
+        return conn.execute(
+            """
+            SELECT
+                u.id AS user_id,
+                u.username,
+                pc.punch_account,
+                pc.punch_password_encrypted,
+                NULL AS morning_success_at
+            FROM users u
+            JOIN punch_credentials pc ON pc.user_id = u.id
+            WHERE u.id=?
+            """,
+            (user_id,),
+        ).fetchone()
