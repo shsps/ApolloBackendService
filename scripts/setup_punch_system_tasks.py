@@ -80,7 +80,7 @@ def create_or_update_task(task_name: str, trigger: str, task_run: str, extra_arg
 
 def create_or_update_startup_bat_task(task_name: str, bat_path: str) -> None:
     """
-    建立一個開機時執行的 task：
+    建立一個登入時執行的 task：
     - 使用 cmd.exe /c "xxx.bat"
     - 只在使用者登入時執行（適合 GUI / BlueStacks / CMD 視窗）
     - 以最高權限執行
@@ -96,7 +96,7 @@ def create_or_update_startup_bat_task(task_name: str, bat_path: str) -> None:
         "schtasks",
         "/Create",
         "/TN", task_name,
-        "/SC", "ONSTART",
+        "/SC", "ONLOGON",   # 這裡改成登入時
         "/TR", f'cmd.exe /c "{bat_path}"',
         "/RL", "HIGHEST",
         "/F",
