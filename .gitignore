@@ -232,3 +232,4 @@ logs/
 
 # ---- Cache / tooling ----
 .mypy_cache/
+scripts/start_punch_system.bat
